@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#12101c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>基娜卡牌馆</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-sub">十四亿分之一</span>
+      <span class="brand-main">基娜卡牌馆</span>
+    </div>
+    <div class="res">
+      <span class="dev-badge" id="dev-badge" hidden>DEV</span>
+      <button class="res-item mute-btn" id="btn-mute" title="音效开关"><span id="mute-ico">🔊</span></button>
+      <div class="res-item" id="res-ticket" title="抽卡券">
+        <span class="res-ico">🎫</span><b id="num-ticket">0</b>
+      </div>
+      <div class="res-item" id="res-dust" title="星尘">
+        <span class="res-ico">✨</span><b id="num-dust">0</b>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- ============ 抽卡 ============ -->
+    <section class="view active" id="view-draw">
+      <div class="pool-hero">
+        <div class="pool-glow"></div>
+        <div class="pool-cards" id="pool-art"></div>
+        <div class="pool-title">群英卡池</div>
+        <div class="pool-desc" id="pool-desc">11 位基娜群英 · 330 个历史时期</div>
+      </div>
+
+      <div class="progress-line">
+        <div class="pl-label"><span>图鉴进度</span><span id="dex-percent">0%</span></div>
+        <div class="pl-bar"><i id="dex-bar"></i></div>
+        <div class="pl-sub" id="dex-count">0 / 330</div>
+      </div>
+
+      <div class="draw-btns">
+        <button class="btn btn-single" id="btn-single">
+          <span class="btn-main">单抽</span>
+          <span class="btn-cost">🎫 1</span>
+        </button>
+        <button class="btn btn-ten" id="btn-ten">
+          <span class="btn-main">十连抽</span>
+          <span class="btn-cost">🎫 9</span>
+        </button>
+      </div>
+
+      <div class="free-tip">
+        <span id="free-timer">下一张免费券：--</span>
+        <span class="free-cap" id="free-cap"></span>
+      </div>
+
+      <div class="recent">
+        <div class="recent-head">
+          <span>最近获得</span>
+          <span id="recent-count" class="recent-count"></span>
+        </div>
+        <div class="recent-strip" id="recent-strip">
+          <div class="recent-empty">还没有抽过卡</div>
+        </div>
+      </div>
+
+      <div class="qprog">
+        <div class="qprog-head">
+          <span>品质收集</span>
+          <span class="qprog-tip">品质越高越接近本名</span>
+        </div>
+        <div class="qprog-list" id="qprog-list"></div>
+      </div>
+
+      <div class="rates">
+        <button class="rates-toggle" id="rates-toggle">概率与规则 ▾</button>
+        <div class="rates-body" id="rates-body" hidden>
+          <div class="rate-row" id="rate-rows"></div>
+          <div class="rules">
+            <p><b>保底：</b>没有保底，概率就是真概率。</p>
+            <p><b>时期：</b>每张卡有 5 个时期，同一张卡不同时期算两张。集齐 5 个时期得 100 星尘。</p>
+            <p><b>重复：</b>重复卡自动换成星尘，品质越高、时期越晚给得越多。</p>
+            <p><b>集齐角色：</b>一个角色的 30 张全收齐，再加 2000 星尘。</p>
+            <p><b>免费券：</b>每 30 秒 1 张，离线也累积（最多 60 张）。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 图鉴 ============ -->
+    <section class="view" id="view-dex">
+      <div class="dex-head">
+        <div class="dex-total">
+          <b id="dex-total-num">0</b><span id="dex-total-total">/ 330 时期</span>
+        </div>
+        <div class="dex-sub" id="dex-total-sub">还有 330 个时期没见过</div>
+      </div>
+      <div class="dex-grid" id="dex-grid"></div>
+    </section>
+
+    <!-- ============ 商店 ============ -->
+    <section class="view" id="view-shop">
+      <div class="shop-head">
+        <div class="shop-dust"><span class="res-ico">✨</span><b id="shop-dust">0</b></div>
+        <div class="shop-tip">重复卡会自动变成星尘</div>
+      </div>
+      <div class="shop-list" id="shop-list"></div>
+
+      <div class="redeem">
+        <input class="redeem-input" id="redeem-input" type="text" placeholder="兑换码"
+               maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button class="redeem-btn" id="redeem-btn">兑换</button>
+      </div>
+      <div class="redeem-msg" id="redeem-msg"></div>
+
+      <div class="shop-foot">
+        <button class="link-btn" id="btn-reset">清空存档重来</button>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="tabbar" id="tabbar">
+    <button class="tab active" data-view="draw"><span class="tab-ico">🎴</span><span>抽卡</span></button>
+    <button class="tab" data-view="dex"><span class="tab-ico">📖</span><span>图鉴</span></button>
+    <button class="tab" data-view="shop"><span class="tab-ico">🛒</span><span>商店</span></button>
+  </nav>
+
+</div>
+
+<!-- 抽卡结果 -->
+<div class="overlay" id="overlay" hidden>
+  <div class="draw-stage" id="draw-stage">
+    <div class="pack" id="pack">
+      <div class="pack-body">
+        <div class="pack-shine"></div>
+        <div class="pack-label">群英卡包</div>
+      </div>
+    </div>
+    <div class="reveal-area" id="reveal-area"></div>
+    <div class="draw-summary" id="draw-summary" hidden></div>
+    <div class="draw-actions" id="draw-actions">
+      <button class="btn-skip" id="btn-skip">跳过</button>
+      <button class="btn-next" id="btn-next" hidden>继续</button>
+    </div>
+  </div>
+</div>
+
+<!-- 卡片详情 / 角色详情 用的通用抽屉 -->
+<div class="sheet-mask" id="sheet-mask" hidden>
+  <div class="sheet" id="sheet">
+    <button class="sheet-close" id="sheet-close">✕</button>
+    <div class="sheet-body" id="sheet-body"></div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<script src="data.js"></script>
+<script src="logic.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
