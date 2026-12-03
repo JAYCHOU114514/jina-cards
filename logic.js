@@ -1,4 +1,4 @@
-/* 《基娜卡牌馆》核心逻辑
+/* 《扎啤牌库》核心逻辑
  *
  * 纯逻辑，不碰 DOM。浏览器里挂到 window.KAL，Node 测试里直接调用。
  * 抽卡的随机源可注入（rng 参数），这样测试能固定种子复现。
@@ -27,10 +27,10 @@
 
   /* 商店 */
   var SHOP = [
-    { id: 'ticket1',  name: '抽卡券 ×1',      cost: 40,  gives: { tickets: 1 },  desc: '一张券，一次心跳' },
+    { id: 'ticket1',  name: '抽卡券 ×1',      cost: 40,  gives: { tickets: 1 },  desc: '直接加到顶栏，抽卡时自动扣' },
     { id: 'ticket10', name: '抽卡券 ×10',     cost: 360, gives: { tickets: 10 }, desc: '比单买省 40 星尘' },
-    { id: 'premium',  name: '高级卡包券 ×1',  cost: 300, gives: { premium: 1 },  desc: '一次十连，品质权重全面提升' },
-    { id: 'focus',    name: '指定角色券 ×1',  cost: 800, gives: { focus: 1 },    desc: '下一抽的第一张必是选定角色' }
+    { id: 'premium',  name: '高级卡包券 ×1',  cost: 300, gives: { premium: 1 },  desc: '买完去抽卡页点「高级卡包」用掉，品质更好' },
+    { id: 'focus',    name: '指定角色券 ×1',  cost: 800, gives: { focus: 1 },    desc: '买完去抽卡页点「指定角色」选人，下一抽必出' }
   ];
 
   /* 抽卡次数里程碑 */
@@ -289,7 +289,8 @@
         st.stats.dustEarned += c.dust;
         out.dust += c.dust;
       }
-      if (st.focusLeft > 0) st.focusLeft--;
+      // 只有真的指定了角色才扣次数：否则买了券还没选人就去抽卡，次数会被白白吃掉
+      if (st.focusLeft > 0 && st.focusChar) st.focusLeft--;
       st.stats.draws++;
       st.stats.byQ[c.q] = (st.stats.byQ[c.q] || 0) + 1;
       st.recent.push({ charId: c.charId, q: c.q, period: c.period, isNew: c.isNew });

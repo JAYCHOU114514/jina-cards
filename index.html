@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#12101c">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>基娜卡牌馆</title>
+<title>扎啤牌库</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -14,8 +14,8 @@
 
   <header class="topbar">
     <div class="brand">
-      <span class="brand-sub">十四亿分之一</span>
-      <span class="brand-main">基娜卡牌馆</span>
+      <span class="brand-sub">十一人 · 330 张</span>
+      <span class="brand-main">扎啤牌库</span>
     </div>
     <div class="res">
       <span class="dev-badge" id="dev-badge" hidden>DEV</span>
@@ -56,6 +56,20 @@
           <span class="btn-cost">🎫 9</span>
         </button>
       </div>
+
+      <div class="use-row" id="use-row" hidden>
+        <button class="use-btn" id="btn-premium">
+          <span class="use-ico">🎁</span>
+          <span class="use-txt"><b>高级卡包</b><i>用掉一张 · 十连</i></span>
+          <span class="use-num" id="premium-num">0</span>
+        </button>
+        <button class="use-btn" id="btn-focus">
+          <span class="use-ico">🎯</span>
+          <span class="use-txt"><b>指定角色</b><i>选人 · 下一抽必出</i></span>
+          <span class="use-num" id="focus-num">0</span>
+        </button>
+      </div>
+      <div class="focus-tip" id="focus-tip" hidden></div>
 
       <div class="free-tip">
         <span id="free-timer">下一张免费券：--</span>

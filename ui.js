@@ -1,4 +1,4 @@
-/* 《基娜卡牌馆》界面层
+/* 《扎啤牌库》界面层
  *
  * 负责所有 DOM 渲染、抽卡动画、音效、存档节流。
  * 游戏规则不在这里，全部调 window.KAL。
@@ -236,6 +236,69 @@
     renderFreeTimer();
     renderRecent();
     renderQualityProgress();
+    renderUseRow();
+  }
+
+  /* 星尘兑换来的道具：直接在抽卡页用掉 */
+  function renderUseRow() {
+    var row = $('use-row');
+    if (!row) return;
+    var tip = $('focus-tip');
+    var hasPremium = st.premium > 0 || st.dev;
+    var hasFocus = st.focusLeft > 0;
+
+    row.hidden = !(hasPremium || hasFocus);
+    if (row.hidden) {
+      if (tip) tip.hidden = true;
+      return;
+    }
+
+    $('premium-num').textContent = st.dev ? '∞' : st.premium;
+    $('focus-num').textContent = st.focusLeft;
+    $('btn-premium').classList.toggle('ready', hasPremium);
+    $('btn-focus').classList.toggle('ready', hasFocus);
+
+    if (hasFocus && st.focusChar) {
+      var c = KAL.charById(st.focusChar);
+      tip.hidden = false;
+      tip.innerHTML = '🎯 本命：<b>' + esc(c.name) + '</b> · 下一抽第一张必出' +
+        '<button class="ft-cancel" id="ft-cancel">取消</button>';
+      var cancel = $('ft-cancel');
+      if (cancel) {
+        cancel.addEventListener('click', function () {
+          st.focusChar = null;
+          st.focusLeft = 0;
+          saveNow();
+          renderAll();
+          toast('已取消本命');
+        });
+      }
+    } else if (tip) {
+      tip.hidden = true;
+    }
+  }
+
+  /* 选本命角色 */
+  function openPickChar() {
+    if (st.focusLeft <= 0) {
+      toast('没有指定角色券，去商店用星尘兑换');
+      return;
+    }
+    var items = KA.CHARS.map(function (c) {
+      var ava = photoExists(c.id)
+        ? '<img src="' + photoSrc(c.id) + '" alt="">'
+        : c.v.TOP.e;
+      return '<button class="pick-char" data-pick="' + c.id + '">' +
+        '<span class="pick-ava">' + ava + '</span>' +
+        '<span><span class="pick-name">' + esc(c.name) + '</span>' +
+        '<span class="pick-role">' + esc(c.role) + '</span></span>' +
+        '</button>';
+    }).join('');
+    openSheet(
+      '<div class="pick-head">选择本命角色' +
+      '<span>这次指定只作用于下一抽的第一张卡</span></div>' +
+      '<div class="pick-grid">' + items + '</div>'
+    );
   }
 
   /* 每个品质的收集进度（所有角色 × 5 个时期） */
@@ -474,13 +537,13 @@
     anim.timers.push(setTimeout(fn, ms));
   }
 
-  function startDraw(n) {
+  function startDraw(n, pool) {
     if (anim.running) return;
-    var usePremium = false;
+    var usePremium = pool === 'premium';
     var res = KAL.drawWithCost(st, n, { pool: usePremium ? 'premium' : 'normal' }, Math.random);
     if (res.error) {
       if (res.error === 'no-ticket') toast('抽卡券不足，还差 ' + (res.need - res.have) + ' 张');
-      else if (res.error === 'no-premium') toast('没有高级卡包券');
+      else if (res.error === 'no-premium') toast('没有高级卡包券了，去商店用星尘兑换');
       return;
     }
     Audio.tap();
@@ -698,7 +761,18 @@
 
   function bind() {
     $('btn-single').addEventListener('click', function () { startDraw(1); });
-    $('btn-ten').addEventListener('click', function () { startDraw(10); });
+    $('btn-ten').addEventListener('click', function () { startDraw(10, 'normal'); });
+
+    var premiumBtn = $('btn-premium');
+    if (premiumBtn) {
+      premiumBtn.addEventListener('click', function () {
+        if (anim.running) return;
+        if (!st.dev && st.premium < 1) { toast('没有高级卡包券了，去商店用星尘兑换'); return; }
+        startDraw(10, 'premium');
+      });
+    }
+    var focusBtn = $('btn-focus');
+    if (focusBtn) focusBtn.addEventListener('click', openPickChar);
 
     $('btn-skip').addEventListener('click', function () {
       anim.skipped = true;
@@ -793,6 +867,21 @@
 
     // 抽屉里点具体卡片
     $('sheet-body').addEventListener('click', function (e) {
+      // 选本命角色
+      var pick = e.target.closest('[data-pick]');
+      if (pick) {
+        var pr = KAL.setFocus(st, pick.dataset.pick);
+        if (pr.ok) {
+          saveNow();
+          renderAll();
+          closeSheet();
+          Audio.gain();
+          toast('本命已设为 ' + pr.char.name + '，下一抽必出');
+        } else {
+          toast('没有指定角色券');
+        }
+        return;
+      }
       var card = e.target.closest('.card');
       if (!card) return;
       Audio.tap();
@@ -819,7 +908,17 @@
       renderRes();
       renderShop();
       renderDraw();
-      toast('购买成功：' + r.item.name);
+
+      // 买完直接引导到用得到的地方，别让人找
+      if (id === 'focus') {
+        switchView('draw');
+        openPickChar();
+      } else if (id === 'premium') {
+        switchView('draw');
+        toast('高级卡包券已到账，点「高级卡包」直接用掉');
+      } else {
+        toast('购买成功：' + r.item.name);
+      }
     });
 
     $('btn-reset').addEventListener('click', function () {
@@ -871,7 +970,7 @@
     setInterval(tick, 1000);
     // 首次进入的欢迎语
     if (st.stats.draws === 0) {
-      setTimeout(function () { toast('欢迎来到基娜卡牌馆，先来十连试试手气'); }, 700);
+      setTimeout(function () { toast('欢迎来到扎啤牌库，先来十连试试手气'); }, 700);
     }
     if (st.premium > 0) {
       setTimeout(function () { toast('你有 ' + st.premium + ' 张高级卡包券，在「抽卡」里可以用'); }, 2200);
@@ -895,6 +994,7 @@
     toast: toast,
     audio: Audio,
     unlockDev: unlockDev,
+    openPickChar: openPickChar,
     tapTab: countDexTap,
     redeem: function (code) { return KAL.redeem(st, code); },
     dexTap: dexTap

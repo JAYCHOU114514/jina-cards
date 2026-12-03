@@ -1,4 +1,4 @@
-/* 《基娜卡牌馆》样式
+/* 《扎啤牌库》样式
  * 深色底 + 品质高光，手机优先，纯 CSS 无依赖
  */
 
@@ -317,6 +317,127 @@ button {
   font-variant-numeric: tabular-nums;
 }
 .free-cap { color: var(--dim); }
+
+/* 星尘兑换的道具：抽卡页直接能用，不用去别处找 */
+.use-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin-top: 10px;
+}
+.use-row[hidden] { display: none; }
+
+.use-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 13px;
+  background: linear-gradient(160deg, #2a2244, #1d1830);
+  border: 1px solid #4a3d70;
+  text-align: left;
+  transition: transform 0.12s ease, border-color 0.2s ease;
+}
+.use-btn:active { transform: scale(0.97); }
+.use-btn.ready { border-color: #ffd47988; box-shadow: 0 0 0 1px #ffd47926, 0 4px 16px #ffd4791a; }
+.use-ico { font-size: 18px; flex: none; }
+.use-txt { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.use-txt b { font-size: 12.5px; font-weight: 700; }
+.use-txt i {
+  font-style: normal;
+  font-size: 9.5px;
+  color: var(--dim2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.use-num {
+  flex: none;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #3a2f5c;
+  color: #ffe6a3;
+  font-size: 11.5px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+.use-btn.ready .use-num { background: linear-gradient(160deg, #ffd479, #e8a84e); color: #2a1a05; }
+
+.focus-tip {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #1d2a1d;
+  border: 1px solid #4ade8044;
+  font-size: 11.5px;
+  color: #b8f5c9;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.focus-tip[hidden] { display: none; }
+.focus-tip b { color: #7dffa8; }
+.focus-tip .ft-cancel {
+  margin-left: auto;
+  font-size: 10.5px;
+  color: var(--dim2);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* 选择本命角色的抽屉 */
+.pick-head { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
+.pick-head span {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--dim2);
+  margin-top: 3px;
+}
+.pick-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin-top: 14px;
+}
+.pick-char {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px;
+  border-radius: 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  text-align: left;
+  transition: transform 0.12s ease, border-color 0.2s ease;
+}
+.pick-char:active { transform: scale(0.97); border-color: #ffd479; }
+.pick-ava {
+  width: 38px; height: 38px; flex: none;
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 19px;
+  background: radial-gradient(circle at 35% 30%, #ffffff22, #00000033);
+  border: 1.5px solid #ffffff22;
+}
+.pick-ava img { width: 100%; height: 100%; object-fit: cover; }
+.pick-char > span:last-child { min-width: 0; }
+.pick-name { font-size: 13px; font-weight: 700; display: block; }
+.pick-role {
+  display: block;
+  font-size: 9.5px;
+  color: var(--dim2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 96px;
+}
 
 /* 最近获得 */
 .recent { margin-top: 18px; }
