@@ -329,21 +329,27 @@
 
   /* TOP 卡照片是否存在：懒探测，只探一次 */
   var photoState = {};
+  var photoPending = 0;
   function photoSrc(id) { return 'assets/top/' + id + '.webp'; }
   function photoExists(id) { return photoState[id] === true; }
 
   function probePhotos() {
     KA.CHARS.forEach(function (c) {
       if (photoState[c.id] !== undefined) return;
+      photoPending++;
       var img = new Image();
-      img.onload = function () {
-        photoState[c.id] = true;
-        if (view === 'dex') renderDex();
-        if (view === 'draw') renderDraw();
-      };
-      img.onerror = function () { photoState[c.id] = false; };
+      img.onload = function () { photoState[c.id] = true; photoDone(); };
+      img.onerror = function () { photoState[c.id] = false; photoDone(); };
       img.src = photoSrc(c.id);
     });
+  }
+
+  /* 全部探完统一重绘一次，否则首次进图鉴时头像还是 emoji */
+  function photoDone() {
+    photoPending--;
+    if (photoPending > 0) return;
+    renderDex();
+    if (view === 'draw') renderDraw();
   }
 
   /* ---------------- 商店页 ---------------- */
